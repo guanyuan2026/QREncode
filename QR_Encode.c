@@ -609,6 +609,9 @@ bool EncodeData(char *lpsSource)
 	int nBlockNo = 0, ncDataCw1, ncDataCw2;
 	int ncRSCw1, ncRSCw2;
 
+	if (lpsSource == NULL)
+		return FALSE;
+
 	ncSource = 0;
 	m_nLevel = 0;
 	m_nMaskingNo = 0;
@@ -617,6 +620,9 @@ bool EncodeData(char *lpsSource)
 	//uprintf("ncLength = %d\n",ncLength);
 	if (ncLength == 0)
 		return FALSE; 
+
+	if (ncLength > MAX_DATACODEWORD)
+		return FALSE;
 
 	nEncodeVersion = GetEncodeVersion(nVersion, lpsSource, ncLength);//计算编码数据需要的版本
 	//uprintf("nEncodeVersion = %d\n",nEncodeVersion);
@@ -823,7 +829,11 @@ int EncodeSourceData(char *lpsSource, int ncLength, int nVerGroup)
 			m_byBlockMode[0] = byMode;			//
 
 		if (m_byBlockMode[m_ncDataBlock] != byMode)//如果前后两个数据的模式不一样
+		{
+			if (m_ncDataBlock + 1 >= MAX_DATACODEWORD)
+				return 0;
 			m_byBlockMode[++m_ncDataBlock] = byMode;
+		}
 
 		++m_nBlockLength[m_ncDataBlock];
 
