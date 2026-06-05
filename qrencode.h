@@ -107,15 +107,15 @@ extern "C" {
  * Encoding mode.
  */
 typedef enum {
-	QR_MODE_NUL = -1,  ///< Terminator (NUL character). Internal use onlyÖÕ½áÕß£¨NUL×Ö·û£©.ÄÚ²¿Ê¹ÓÃ
-	QR_MODE_NUM = 0,   ///< Numeric modeÊý×ÖÄ£Ê½
-	QR_MODE_AN,        ///< Alphabet-numeric mode×ÖÄ¸Êý×ÖÄ£Ê½
-	QR_MODE_8,         ///< 8-bit data mode8Î»Êý¾ÝÄ£Ê½
-	QR_MODE_KANJI,     ///< Kanji (shift-jis) modeÈÕ±¾ºº×Ö(shift-jis)Ä£Ê½
-	QR_MODE_STRUCTURE, ///< Internal use onlyÄÚ²¿Ê¹ÓÃ
-	QR_MODE_ECI,       ///< ECI mode³ö¿ÚÐÅÓÃ±£ÏÕÄ£Ê½
-	QR_MODE_FNC1FIRST,  ///< FNC1, first positionµÚÒ»Î»ÖÃ
-	QR_MODE_FNC1SECOND, ///< FNC1, second positionµÚ¶þÎ»ÖÃ
+	QR_MODE_NUL = -1,  ///< Terminator (NUL character). Internal use onlyç»ˆç»“è€…ï¼ˆNULå­—ç¬¦ï¼‰.å†…éƒ¨ä½¿ç”¨
+	QR_MODE_NUM = 0,   ///< Numeric modeæ•°å­—æ¨¡å¼
+	QR_MODE_AN,        ///< Alphabet-numeric modeå­—æ¯æ•°å­—æ¨¡å¼
+	QR_MODE_8,         ///< 8-bit data mode8ä½æ•°æ®æ¨¡å¼
+	QR_MODE_KANJI,     ///< Kanji (shift-jis) modeæ—¥æœ¬æ±‰å­—(shift-jis)æ¨¡å¼
+	QR_MODE_STRUCTURE, ///< Internal use onlyå†…éƒ¨ä½¿ç”¨
+	QR_MODE_ECI,       ///< ECI modeå‡ºå£ä¿¡ç”¨ä¿é™©æ¨¡å¼
+	QR_MODE_FNC1FIRST,  ///< FNC1, first positionç¬¬ä¸€ä½ç½®
+	QR_MODE_FNC1SECOND, ///< FNC1, second positionç¬¬äºŒä½ç½®
 } QRencodeMode;
 
 /**

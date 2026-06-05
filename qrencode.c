@@ -371,27 +371,26 @@ static unsigned char *FrameFiller_next(FrameFiller *filler)
 }
 
 #ifdef WITH_TESTS
-extern unsigned char *FrameFiller_test(int version)
+static unsigned char *FrameFiller_testCommon(int width, unsigned char *frame,
+	int mqr, int length)
 {
-	int width;
-	unsigned char *frame, *p;
 	FrameFiller *filler;
-	int i, length;
+	unsigned char *p;
+	int i;
 
-	width = QRspec_getWidth(version);
-	frame = QRspec_newFrame(version);
-	if(frame == NULL) return NULL;
-	filler = FrameFiller_new(width, frame, 0);
+	filler = FrameFiller_new(width, frame, mqr);
 	if(filler == NULL) {
 		free(frame);
 		return NULL;
 	}
-	length = QRspec_getDataLength(version, QR_ECLEVEL_L) * 8
-	       + QRspec_getECCLength(version, QR_ECLEVEL_L) * 8
-		   + QRspec_getRemainder(version);
 	for(i=0; i<length; i++) {
 		p = FrameFiller_next(filler);
 		if(p == NULL) {
+			if(mqr) {
+				fprintf(stderr, "Frame filler run over the frame!\n");
+				free(filler);
+				return frame;
+			}
 			free(filler);
 			free(frame);
 			return NULL;
@@ -402,34 +401,33 @@ extern unsigned char *FrameFiller_test(int version)
 	return frame;
 }
 
+extern unsigned char *FrameFiller_test(int version)
+{
+	int width;
+	unsigned char *frame;
+	int length;
+
+	width = QRspec_getWidth(version);
+	frame = QRspec_newFrame(version);
+	if(frame == NULL) return NULL;
+	length = QRspec_getDataLength(version, QR_ECLEVEL_L) * 8
+	       + QRspec_getECCLength(version, QR_ECLEVEL_L) * 8
+		   + QRspec_getRemainder(version);
+	return FrameFiller_testCommon(width, frame, 0, length);
+}
+
 extern unsigned char *FrameFiller_testMQR(int version)
 {
 	int width;
-	unsigned char *frame, *p;
-	FrameFiller *filler;
-	int i, length;
+	unsigned char *frame;
+	int length;
 
 	width = MQRspec_getWidth(version);
 	frame = MQRspec_newFrame(version);
 	if(frame == NULL) return NULL;
-	filler = FrameFiller_new(width, frame, 1);
-	if(filler == NULL) {
-		free(frame);
-		return NULL;
-	}
 	length = MQRspec_getDataLengthBit(version, QR_ECLEVEL_L)
 	       + MQRspec_getECCLength(version, QR_ECLEVEL_L) * 8;
-	for(i=0; i<length; i++) {
-		p = FrameFiller_next(filler);
-		if(p == NULL) {
-			fprintf(stderr, "Frame filler run over the frame!\n");
-			free(filler);
-			return frame;
-		}
-		*p = (unsigned char)(i & 0x7f) | 0x80;
-	}
-	free(filler);
-	return frame;
+	return FrameFiller_testCommon(width, frame, 1, length);
 }
 #endif
 
@@ -484,7 +482,7 @@ static QRcode *QRcode_encodeMask(QRinput *input, int mask)
 	if(raw == NULL) return NULL;
 	version = raw->version;
 	width = QRspec_getWidth(version);
-	printf("QRinput¼ÆËã4");
+	printf("QRinputè®¡ç®—4");
 	frame = QRspec_newFrame(version);
 	if(frame == NULL) {
 		QRraw_free(raw);
@@ -631,12 +629,12 @@ QRcode *QRcode_encodeInput(QRinput *input)
 		return QRcode_encodeMask(input, -1);
 	}
 }
-//¶şÎ¬Âë×ª»»¸ñÊ½
-//string£º¶şÎ¬ÂëµÄ×ª»»×Ö·ûÊı¾İ
-//version£ºÊ¹ÓÃµÄ°æ±¾
-//level£º¾À´í¼¶±ğ
-//hint£º±àÂëÄ£Ê½
-//casesensitive£ºÊÇ·ñÇø·Ö´óĞ¡Ğ´
+//äºŒç»´ç è½¬æ¢æ ¼å¼
+//stringï¼šäºŒç»´ç çš„è½¬æ¢å­—ç¬¦æ•°æ®
+//versionï¼šä½¿ç”¨çš„ç‰ˆæœ¬
+//levelï¼šçº é”™çº§åˆ«
+//hintï¼šç¼–ç æ¨¡å¼
+//casesensitiveï¼šæ˜¯å¦åŒºåˆ†å¤§å°å†™
 static QRcode *QRcode_encodeStringReal(const char *string, int version, QRecLevel level, int mqr, QRencodeMode hint, int casesensitive)
 {
 	QRinput *input;
@@ -649,13 +647,9 @@ static QRcode *QRcode_encodeStringReal(const char *string, int version, QRecLeve
 	}
 	if(hint != QR_MODE_8 && hint != QR_MODE_KANJI) {
 		errno = EINVAL;
-		return NULL;//Èç¹û±àÂëÄ£Ê½²»ÊÇ8bit»òÕßÈÕ±¾ºº×ÖÄ£Ê½ ·µ»Ø´íÎó
+		return NULL;//å¦‚æœç¼–ç æ¨¡å¼ä¸æ˜¯8bitæˆ–è€…æ—¥æœ¬æ±‰å­—æ¨¡å¼ è¿”å›é”™è¯¯
 	}
-	if(mqr) {
-		input = QRinput_newMQR(version, level);//MQRÊı¾İ
-	} else {
-		input = QRinput_new2(version, level);
-	}
+	input = QRinput_newForMode(mqr, version, level);
 	if(input == NULL) return NULL;
 	ret = Split_splitStringToQRinput(string, input, hint, casesensitive);
 	if(ret < 0) {
@@ -688,11 +682,7 @@ static QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int 
 		return NULL;
 	}
 
-	if(mqr) {
-		input = QRinput_newMQR(version, level);
-	} else {
-		input = QRinput_new2(version, level);
-	}
+	input = QRinput_newForMode(mqr, version, level);
 	if(input == NULL) return NULL;
 
 	ret = QRinput_append(input, QR_MODE_8, length, data);
@@ -711,13 +701,18 @@ QRcode *QRcode_encodeData(int size, const unsigned char *data, int version, QRec
 	return QRcode_encodeDataReal(data, size, version, level, 0);
 }
 
-QRcode *QRcode_encodeString8bit(const char *string, int version, QRecLevel level)
+static QRcode *QRcode_encodeString8bitReal(const char *string, int version, QRecLevel level, int mqr)
 {
 	if(string == NULL) {
 		errno = EINVAL;
 		return NULL;
 	}
-	return QRcode_encodeDataReal((unsigned char *)string, strlen(string), version, level, 0);
+	return QRcode_encodeDataReal((unsigned char *)string, strlen(string), version, level, mqr);
+}
+
+QRcode *QRcode_encodeString8bit(const char *string, int version, QRecLevel level)
+{
+	return QRcode_encodeString8bitReal(string, version, level, 0);
 }
 
 QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, QRecLevel level)
@@ -727,11 +722,7 @@ QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, Q
 
 QRcode *QRcode_encodeString8bitMQR(const char *string, int version, QRecLevel level)
 {
-	if(string == NULL) {
-		errno = EINVAL;
-		return NULL;
-	}
-	return QRcode_encodeDataReal((unsigned char *)string, strlen(string), version, level, 1);
+	return QRcode_encodeString8bitReal(string, version, level, 1);
 }
 
 

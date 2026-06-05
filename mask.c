@@ -30,6 +30,7 @@
 #include "qrencode.h"
 #include "qrspec.h"
 #include "mask.h"
+#include "mask_common.h"
 
 static int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, QRecLevel level)
 {
@@ -83,22 +84,7 @@ static int Mask_writeFormatInformation(int width, unsigned char *frame, int mask
 #define N3 (40)
 #define N4 (10)
 
-#define MASKMAKER(__exp__) \
-	int x, y;\
-	int b = 0;\
-\
-	for(y=0; y<width; y++) {\
-		for(x=0; x<width; x++) {\
-			if(*s & 0x80) {\
-				*d = *s;\
-			} else {\
-				*d = *s ^ ((__exp__) == 0);\
-			}\
-			b += (int)(*d & 1);\
-			s++; d++;\
-		}\
-	}\
-	return b;
+#define MASKMAKER(__exp__) MASKMAKER_COUNTED(__exp__)
 
 static int Mask_mask0(int width, const unsigned char *s, unsigned char *d)
 {
@@ -147,8 +133,7 @@ static MaskMaker *maskMakers[maskNum] = {
 	Mask_mask4, Mask_mask5, Mask_mask6, Mask_mask7
 };
 
-#ifdef WITH_TESTS
-unsigned char *Mask_makeMaskedFrame(int width, unsigned char *frame, int mask)
+static unsigned char *Mask_allocAndApply(int width, unsigned char *frame, int mask)
 {
 	unsigned char *masked;
 
@@ -158,6 +143,12 @@ unsigned char *Mask_makeMaskedFrame(int width, unsigned char *frame, int mask)
 	maskMakers[mask](width, frame, masked);
 
 	return masked;
+}
+
+#ifdef WITH_TESTS
+unsigned char *Mask_makeMaskedFrame(int width, unsigned char *frame, int mask)
+{
+	return Mask_allocAndApply(width, frame, mask);
 }
 #endif
 
@@ -170,10 +161,9 @@ unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, QRecLeve
 		return NULL;
 	}
 
-	masked = (unsigned char *)malloc(width * width);
+	masked = Mask_allocAndApply(width, frame, mask);
 	if(masked == NULL) return NULL;
 
-	maskMakers[mask](width, frame, masked);
 	Mask_writeFormatInformation(width, masked, mask, level);
 
 	return masked;

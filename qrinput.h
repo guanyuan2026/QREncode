@@ -44,10 +44,10 @@ struct _QRinput_List {
  * Input Data
  *****************************************************************************/
 struct _QRinput {
-	int version;		//°æ±¾
-	QRecLevel level;	//¾À´í¼¶±ð
-	QRinput_List *head;	//Í·
-	QRinput_List *tail;	//Î²
+	int version;		//ç‰ˆæœ¬
+	QRecLevel level;	//çº é”™çº§åˆ«
+	QRinput_List *head;	//å¤´
+	QRinput_List *tail;	//å°¾
 	int mqr;
 	int fnc1;
 	unsigned char appid;//APP ID
@@ -76,6 +76,8 @@ struct _QRinput_Struct {
  * @return padded merged byte stream
  */
 extern unsigned char *QRinput_getByteStream(QRinput *input);
+
+extern QRinput *QRinput_newForMode(int mqr, int version, QRecLevel level);
 
 
 extern int QRinput_estimateBitsModeNum(int size);

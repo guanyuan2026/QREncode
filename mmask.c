@@ -30,6 +30,7 @@
 #include "qrencode.h"
 #include "mqrspec.h"
 #include "mmask.h"
+#include "mask_common.h"
 
 static void MMask_writeFormatInformation(int version, int width, unsigned char *frame, int mask, QRecLevel level)
 {
@@ -51,19 +52,7 @@ static void MMask_writeFormatInformation(int version, int width, unsigned char *
 	}
 }
 
-#define MASKMAKER(__exp__) \
-	int x, y;\
-\
-	for(y=0; y<width; y++) {\
-		for(x=0; x<width; x++) {\
-			if(*s & 0x80) {\
-				*d = *s;\
-			} else {\
-				*d = *s ^ ((__exp__) == 0);\
-			}\
-			s++; d++;\
-		}\
-	}
+#define MASKMAKER(__exp__) MASKMAKER_VOID(__exp__)
 
 static void Mask_mask0(int width, const unsigned char *s, unsigned char *d)
 {
@@ -94,14 +83,7 @@ static MaskMaker *maskMakers[maskNum] = {
 #ifdef WITH_TESTS
 unsigned char *MMask_makeMaskedFrame(int width, unsigned char *frame, int mask)
 {
-	unsigned char *masked;
-
-	masked = (unsigned char *)malloc(width * width);
-	if(masked == NULL) return NULL;
-
-	maskMakers[mask](width, frame, masked);
-
-	return masked;
+	return mask_alloc_and_apply(width, frame, maskMakers[mask]);
 }
 #endif
 
@@ -116,10 +98,9 @@ unsigned char *MMask_makeMask(int version, unsigned char *frame, int mask, QRecL
 	}
 
 	width = MQRspec_getWidth(version);
-	masked = (unsigned char *)malloc(width * width);
+	masked = mask_alloc_and_apply(width, frame, maskMakers[mask]);
 	if(masked == NULL) return NULL;
 
-	maskMakers[mask](width, frame, masked);
 	MMask_writeFormatInformation(version, width, masked, mask, level);
 
 	return masked;
