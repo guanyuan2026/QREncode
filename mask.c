@@ -326,5 +326,8 @@ unsigned char *Mask_mask(int width, unsigned char *frame, QRecLevel level)
 		}
 	}
 	free(mask);
+	if(bestMask == NULL) {
+		errno = ENOMEM;
+	}
 	return bestMask;
 }

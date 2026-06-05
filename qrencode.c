@@ -484,7 +484,6 @@ static QRcode *QRcode_encodeMask(QRinput *input, int mask)
 	if(raw == NULL) return NULL;
 	version = raw->version;
 	width = QRspec_getWidth(version);
-	printf("QRinput计算4");
 	frame = QRspec_newFrame(version);
 	if(frame == NULL) {
 		QRraw_free(raw);
@@ -520,6 +519,9 @@ static QRcode *QRcode_encodeMask(QRinput *input, int mask)
 	/* masking */
 	if(mask == -2) { // just for debug purpose
 		masked = (unsigned char *)malloc(width * width);
+		if(masked == NULL) {
+			goto EXIT;
+		}
 		memcpy(masked, frame, width * width);
 	} else if(mask < 0) {
 		masked = Mask_mask(width, frame, input->level);
@@ -615,6 +617,9 @@ static QRcode *QRcode_encodeMaskMQR(QRinput *input, int mask)
 	}
 
 	qrcode = QRcode_new(version, width, masked);
+	if(qrcode == NULL) {
+		free(masked);
+	}
 
 EXIT:
 	MQRraw_free(raw);

@@ -609,6 +609,9 @@ bool EncodeData(char *lpsSource)
 	int nBlockNo = 0, ncDataCw1, ncDataCw2;
 	int ncRSCw1, ncRSCw2;
 
+	if (lpsSource == NULL)
+		return FALSE;
+
 	ncSource = 0;
 	m_nLevel = 0;
 	m_nMaskingNo = 0;
@@ -642,7 +645,10 @@ bool EncodeData(char *lpsSource)
 		}
 	}
 	//uprintf("m_nVersion = %d\n",m_nVersion);
-	
+
+	if (m_nVersion < 1 || m_nVersion > 40)
+		return FALSE;
+
 	ncDataCodeWord = QR_VersonInfo[m_nVersion].ncDataCodeWord[m_nLevel];
 
 	ncTerminater = min(4, (ncDataCodeWord * 8) - m_ncDataCodeWordBit);
@@ -735,6 +741,9 @@ bool EncodeData(char *lpsSource)
 	}
 
 	m_nSymbleSize = m_nVersion * 4 + 17;
+
+	if (m_nSymbleSize > MAX_MODULESIZE)
+		return FALSE;
 
 	FormatModule();
 

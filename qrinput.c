@@ -790,6 +790,23 @@ ABORT:
 	return -1;
 }
 
+static int QRinput_encodeModeFNC1First(QRinput_List *entry)
+{
+	int ret;
+
+	entry->bstream = BitStream_new();
+	if(entry->bstream == NULL) return -1;
+
+	ret = BitStream_appendNum(entry->bstream, 4, QRSPEC_MODEID_FNC1FIRST);
+	if(ret < 0) goto ABORT;
+
+	return 0;
+ABORT:
+	BitStream_free(entry->bstream);
+	entry->bstream = NULL;
+	return -1;
+}
+
 /******************************************************************************
  * ECI header
  *****************************************************************************/
@@ -1101,6 +1118,9 @@ static int QRinput_encodeBitStream(QRinput_List *entry, int version, int mqr)
 			case QR_MODE_ECI:
 				ret = QRinput_encodeModeECI(entry, version);
 				break;
+			case QR_MODE_FNC1FIRST:
+				ret = QRinput_encodeModeFNC1First(entry);
+				break;
 			case QR_MODE_FNC1SECOND:
 				ret = QRinput_encodeModeFNC1Second(entry, version);
 				break;
@@ -1336,7 +1356,7 @@ static int QRinput_insertFNC1Header(QRinput *input)
 		return -1;
 	}
 
-	if(input->head->mode != QR_MODE_STRUCTURE || input->head->mode != QR_MODE_ECI) {
+	if(input->head->mode != QR_MODE_STRUCTURE && input->head->mode != QR_MODE_ECI) {
 		entry->next = input->head;
 		input->head = entry;
 	} else {

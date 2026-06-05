@@ -12,8 +12,12 @@ int main(void)
 	while(1)
 	{
 		printf("Please input original data:\r\n");
-		scanf("%s", text);
-		EncodeData(text);
+		scanf("%511s", text);
+		if(!EncodeData(text))
+		{
+			printf("Error: EncodeData failed for input.\r\n");
+			continue;
+		}
 		printf("m_nSymbleSize:%d\r\n", m_nSymbleSize);
 		for(i=0;i<m_nSymbleSize;i++)
 		{
