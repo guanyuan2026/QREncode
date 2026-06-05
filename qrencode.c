@@ -484,7 +484,7 @@ static QRcode *QRcode_encodeMask(QRinput *input, int mask)
 	if(raw == NULL) return NULL;
 	version = raw->version;
 	width = QRspec_getWidth(version);
-	printf("QRinput¼ÆËã4");
+	printf("QRinputè®¡ç®—4");
 	frame = QRspec_newFrame(version);
 	if(frame == NULL) {
 		QRraw_free(raw);
@@ -631,12 +631,12 @@ QRcode *QRcode_encodeInput(QRinput *input)
 		return QRcode_encodeMask(input, -1);
 	}
 }
-//¶şÎ¬Âë×ª»»¸ñÊ½
-//string£º¶şÎ¬ÂëµÄ×ª»»×Ö·ûÊı¾İ
-//version£ºÊ¹ÓÃµÄ°æ±¾
-//level£º¾À´í¼¶±ğ
-//hint£º±àÂëÄ£Ê½
-//casesensitive£ºÊÇ·ñÇø·Ö´óĞ¡Ğ´
+//äºŒç»´ç è½¬æ¢æ ¼å¼
+//stringï¼šäºŒç»´ç çš„è½¬æ¢å­—ç¬¦æ•°æ®
+//versionï¼šä½¿ç”¨çš„ç‰ˆæœ¬
+//levelï¼šçº é”™çº§åˆ«
+//hintï¼šç¼–ç æ¨¡å¼
+//casesensitiveï¼šæ˜¯å¦åŒºåˆ†å¤§å°å†™
 static QRcode *QRcode_encodeStringReal(const char *string, int version, QRecLevel level, int mqr, QRencodeMode hint, int casesensitive)
 {
 	QRinput *input;
@@ -649,10 +649,10 @@ static QRcode *QRcode_encodeStringReal(const char *string, int version, QRecLeve
 	}
 	if(hint != QR_MODE_8 && hint != QR_MODE_KANJI) {
 		errno = EINVAL;
-		return NULL;//Èç¹û±àÂëÄ£Ê½²»ÊÇ8bit»òÕßÈÕ±¾ºº×ÖÄ£Ê½ ·µ»Ø´íÎó
+		return NULL;//å¦‚æœç¼–ç æ¨¡å¼ä¸æ˜¯8bitæˆ–è€…æ—¥æœ¬æ±‰å­—æ¨¡å¼ è¿”å›é”™è¯¯
 	}
 	if(mqr) {
-		input = QRinput_newMQR(version, level);//MQRÊı¾İ
+		input = QRinput_newMQR(version, level);//MQRæ•°æ®
 	} else {
 		input = QRinput_new2(version, level);
 	}

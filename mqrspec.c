@@ -43,8 +43,8 @@
  *****************************************************************************/
 
 typedef struct {
-	int width; //< Edge length of the symbol·ûºÅµÄ±ßÔµ³¤¶È
-	int ec[4];  //< Number of ECC code (bytes)ECCÂëÊý£¨×Ö½Ú£©
+	int width; //< Edge length of the symbolç¬¦å·çš„è¾¹ç¼˜é•¿åº¦
+	int ec[4];  //< Number of ECC code (bytes)ECCç æ•°ï¼ˆå­—èŠ‚ï¼‰
 } MQRspec_Capacity;
 
 /**
@@ -58,28 +58,28 @@ static const MQRspec_Capacity mqrspecCapacity[MQRSPEC_VERSION_MAX + 1] = {
 	{ 15, {6,  8,  0, 0}},
 	{ 17, {8, 10, 14, 0}}
 };
-//»ñÈ¡Êý¾ÝÎ»³¤¶È
+//èŽ·å–æ•°æ®ä½é•¿åº¦
 int MQRspec_getDataLengthBit(int version, QRecLevel level)
 {
 	int w;
 	int ecc;
 
-	w = mqrspecCapacity[version].width - 1;//·ûºÅµÄ±ßÔµ³¤¶È
-	ecc = mqrspecCapacity[version].ec[level];//ECC³¤¶È
+	w = mqrspecCapacity[version].width - 1;//ç¬¦å·çš„è¾¹ç¼˜é•¿åº¦
+	ecc = mqrspecCapacity[version].ec[level];//ECCé•¿åº¦
 	if(ecc == 0) return 0;
 	return w * w - 64 - ecc * 8;
 }
-//»ñÈ¡Êý¾Ý³¤¶È
+//èŽ·å–æ•°æ®é•¿åº¦
 int MQRspec_getDataLength(int version, QRecLevel level)
 {
 	return (MQRspec_getDataLengthBit(version, level) + 4) / 8;
 }
-//»ñÈ¡ECC³¤¶È
+//èŽ·å–ECCé•¿åº¦
 int MQRspec_getECCLength(int version, QRecLevel level)
 {
 	return mqrspecCapacity[version].ec[level];
 }
-//»ñÈ¡³¤¶È
+//èŽ·å–é•¿åº¦
 int MQRspec_getWidth(int version)
 {
 	return mqrspecCapacity[version].width;

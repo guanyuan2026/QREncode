@@ -120,7 +120,7 @@ QRinput *QRinput_new2(int version, QRecLevel level)
 		errno = EINVAL;
 		return NULL;
 	}
-	//·ÖÅäÄÚ´æ¿Õ¼ä
+	//åˆ†é…å†…å­˜ç©ºé—´
 	input = (QRinput *)malloc(sizeof(QRinput));
 	if(input == NULL) return NULL;
 
@@ -133,8 +133,8 @@ QRinput *QRinput_new2(int version, QRecLevel level)
 
 	return input;
 }
-//version£º°æ±¾
-//level£º¾À´í¼¶±ğ
+//versionï¼šç‰ˆæœ¬
+//levelï¼šçº é”™çº§åˆ«
 QRinput *QRinput_newMQR(int version, QRecLevel level)
 {
 	QRinput *input;
