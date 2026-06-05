@@ -173,5 +173,8 @@ unsigned char *MMask_mask(int version, unsigned char *frame, QRecLevel level)
 		}
 	}
 	free(mask);
+	if(bestMask == NULL) {
+		errno = ENOMEM;
+	}
 	return bestMask;
 }

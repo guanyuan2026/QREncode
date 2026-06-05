@@ -36,17 +36,17 @@
 #include "qrspec.h"
 #include "split.h"
 
-#define isdigit(__c__) ((unsigned char)((signed char)(__c__) - '0') < 10)//ÅĞ¶ÏÊÇ²»ÊÇÊı×Ö
-#define isalnum(__c__) (QRinput_lookAnTable(__c__) >= 0)	//ÅĞ¶Ï__c__µÄ×î¸ßÎ»ÊÇ²»ÊÇ1£¬ÊÇ·µ»Ø-1£¬·ñÔò²é±íQRinput_anTable[128]
+#define isdigit(__c__) ((unsigned char)((signed char)(__c__) - '0') < 10)//åˆ¤æ–­æ˜¯ä¸æ˜¯æ•°å­—
+#define isalnum(__c__) (QRinput_lookAnTable(__c__) >= 0)	//åˆ¤æ–­__c__çš„æœ€é«˜ä½æ˜¯ä¸æ˜¯1ï¼Œæ˜¯è¿”å›-1ï¼Œå¦åˆ™æŸ¥è¡¨QRinput_anTable[128]
 
 #if !HAVE_STRDUP
 #undef strdup
 char *strdup(const char *s)
 {
-	size_t len = strlen(s) + 1;//¼ÆËã×Ö·û´®µÄ³¤¶È
-	void *new = malloc(len);//·ÖÅäÒ»¸öĞÂµÄ¿Õ¼ä¸ønew
+	size_t len = strlen(s) + 1;//è®¡ç®—å­—ç¬¦ä¸²çš„é•¿åº¦
+	void *new = malloc(len);//åˆ†é…ä¸€ä¸ªæ–°çš„ç©ºé—´ç»™new
 	if(new == NULL) return NULL;
-	return (char *)memcpy(new, s, len);//¿½±´sÊı¾İµ½newÖĞ
+	return (char *)memcpy(new, s, len);//æ‹·è´sæ•°æ®åˆ°newä¸­
 }
 #endif
 
@@ -57,22 +57,22 @@ static QRencodeMode Split_identifyMode(const char *string, QRencodeMode hint)
 
 	c = string[0];
 
-	if(c == '\0') return QR_MODE_NUL;//Èç¹ûµÚÒ»¸ö×Ö·ûÎª¿Õ£¬·µ»Ø´íÎó
+	if(c == '\0') return QR_MODE_NUL;//å¦‚æœç¬¬ä¸€ä¸ªå­—ç¬¦ä¸ºç©ºï¼Œè¿”å›é”™è¯¯
 	if(isdigit(c)) {
-		return QR_MODE_NUM;//Êı×ÖÄ£Ê½
+		return QR_MODE_NUM;//æ•°å­—æ¨¡å¼
 	} else if(isalnum(c)) {
-		return QR_MODE_AN;//×ÖÄ¸Êı×ÖÄ£Ê½
+		return QR_MODE_AN;//å­—æ¯æ•°å­—æ¨¡å¼
 	} else if(hint == QR_MODE_KANJI) {
 		d = string[1];
 		if(d != '\0') {
-			word = ((unsigned int)c << 8) | d;//ºÏ²¢2¸ö×Ö½ÚµÄÊı¾İ³ÉÒ»¸ö×Ö
+			word = ((unsigned int)c << 8) | d;//åˆå¹¶2ä¸ªå­—èŠ‚çš„æ•°æ®æˆä¸€ä¸ªå­—
 			if((word >= 0x8140 && word <= 0x9ffc) || (word >= 0xe040 && word <= 0xebbf)) {
 				return QR_MODE_KANJI;
 			}
 		}
 	}
 
-	return QR_MODE_8;//Èç¹û¶¼²»ÊÇ8bitÄ£Ê½
+	return QR_MODE_8;//å¦‚æœéƒ½ä¸æ˜¯8bitæ¨¡å¼
 }
 
 static int Split_eatNum(const char *string, QRinput *input, QRencodeMode hint);
@@ -255,7 +255,7 @@ static int Split_eat8(const char *string, QRinput *input, QRencodeMode hint)
 
 	return run;
 }
-//·Ö¸î×Ö·û´®
+//åˆ†å‰²å­—ç¬¦ä¸²
 static int Split_splitString(const char *string, QRinput *input,
 		QRencodeMode hint)
 {
@@ -264,7 +264,7 @@ static int Split_splitString(const char *string, QRinput *input,
 
 	if(*string == '\0') return 0;
 
-	mode = Split_identifyMode(string, hint);//²ğ·ÖÊ¶±ğÄ£Ê½
+	mode = Split_identifyMode(string, hint);//æ‹†åˆ†è¯†åˆ«æ¨¡å¼
 	if(mode == QR_MODE_NUM) {
 		length = Split_eatNum(string, input, hint);
 	} else if(mode == QR_MODE_AN) {
@@ -279,17 +279,17 @@ static int Split_splitString(const char *string, QRinput *input,
 	return Split_splitString(&string[length], input, hint);
 }
 
-static char *dupAndToUpper(const char *str, QRencodeMode hint)//QRencodeModeÎª±àÂëÄ£Ê½
+static char *dupAndToUpper(const char *str, QRencodeMode hint)//QRencodeModeä¸ºç¼–ç æ¨¡å¼
 {
 	char *newstr, *p;
 	QRencodeMode mode;
 
-	newstr = strdup(str);//¸ønewstrÖØĞÂ·ÖÅä»º´æ
+	newstr = strdup(str);//ç»™newstré‡æ–°åˆ†é…ç¼“å­˜
 	if(newstr == NULL) return NULL;
 
 	p = newstr;
 	while(*p != '\0') {
-		mode = Split_identifyMode(p, hint);//²ğ·ÖÊ¶±ğÄ£Ê½
+		mode = Split_identifyMode(p, hint);//æ‹†åˆ†è¯†åˆ«æ¨¡å¼
 		if(mode == QR_MODE_KANJI) {
 			p += 2;
 		} else {
@@ -302,11 +302,11 @@ static char *dupAndToUpper(const char *str, QRencodeMode hint)//QRencodeModeÎª±à
 
 	return newstr;
 }
-//·Ö¸î¶şÎ»×Ö·û´®ÊäÈë
-//string£º±àÂëµÄÊı¾İ
-//input£º±àÂëÊı¾İµÄÊäÈëĞÅÏ¢
-//hint£º±àÂëÄ£Ê½
-//casesensitive£ºÊÇ·ñÇø·Ö´óĞ¡Ğ´ 0²»Çø·Ö(¶¼ÊÇĞ¡Ğ´)
+//åˆ†å‰²äºŒä½å­—ç¬¦ä¸²è¾“å…¥
+//stringï¼šç¼–ç çš„æ•°æ®
+//inputï¼šç¼–ç æ•°æ®çš„è¾“å…¥ä¿¡æ¯
+//hintï¼šç¼–ç æ¨¡å¼
+//casesensitiveï¼šæ˜¯å¦åŒºåˆ†å¤§å°å†™ 0ä¸åŒºåˆ†(éƒ½æ˜¯å°å†™)
 int Split_splitStringToQRinput(const char *string, QRinput *input,
 		QRencodeMode hint, int casesensitive)
 {
@@ -321,7 +321,7 @@ int Split_splitStringToQRinput(const char *string, QRinput *input,
 		newstr = dupAndToUpper(string, hint);
 		if(newstr == NULL) return -1;
 		ret = Split_splitString(newstr, input, hint);
-		free(newstr);//dupAndToUpperÉêÇëÁËÄÚ´æ£¬±ØĞëÊÍ·Å
+		free(newstr);//dupAndToUpperç”³è¯·äº†å†…å­˜ï¼Œå¿…é¡»é‡Šæ”¾
 	} else {
 		ret = Split_splitString(string, input, hint);
 	}

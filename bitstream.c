@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 
 #include "bitstream.h"
 
@@ -201,6 +202,7 @@ unsigned char *BitStream_toByte(BitStream *bstream)
 	}
 	data = (unsigned char *)malloc((size + 7) / 8);
 	if(data == NULL) {
+		errno = ENOMEM;
 		return NULL;
 	}
 
